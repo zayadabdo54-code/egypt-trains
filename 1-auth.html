@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول بجوجل — سواق قطر</title>
+<style>
+ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#10151c;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh}
+ .card{max-width:420px;padding:24px;text-align:center}
+ h1{font-size:20px;margin:0 0 8px}
+ p{color:#b9c4cc;font-size:14px;line-height:1.7;margin:0 0 18px}
+ #gbtn{display:flex;justify-content:center;margin:10px 0 18px}
+ a.back{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:12px;background:#2ea043;color:#fff;text-decoration:none;font-size:16px}
+ .hide{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>سجّل بحساب جوجل</h1>
+  <p>هنستخدم اسمك بس عشان يظهر للاعبين. مفيش إيميل ولا بيانات تانية بتتبعت للعبة.</p>
+  <div id="gbtn"></div>
+  <div id="msg"></div>
+  <a id="back" class="back hide" href="#">تمام، ارجع للعبة</a>
+</div>
+<script src="https://accounts.google.com/gsi/client?hl=ar" async></script>
+<script>
+(function(){
+  var CLIENT_ID='309770525530-211mvcn18ip990kkglthlsidek6dk237.apps.googleusercontent.com';
+  var msg=document.getElementById('msg'), back=document.getElementById('back');
+  function ret(name){
+    var url='sawwaq://auth?n='+encodeURIComponent(name||'');
+    back.href=url; back.classList.remove('hide');
+    msg.textContent='تمام يا '+(name||'')+' — دوس الزرار الأخضر ترجع للعبة.';
+    try{ location.href=url; }catch(e){}
+  }
+  function init(){
+    if(!window.google||!google.accounts||!google.accounts.id){ msg.textContent='محتاج نت عشان تسجيل جوجل.'; return; }
+    google.accounts.id.initialize({client_id:CLIENT_ID, callback:function(r){
+      try{
+        var b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        var j=JSON.parse(decodeURIComponent(escape(atob(b))));
+        ret(j.given_name||j.name||'');
+      }catch(e){ msg.textContent='حصلت مشكلة في التسجيل، جرّب تاني.'; }
+    }});
+    google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill',locale:'ar',width:280});
+  }
+  if(document.readyState==='complete') init(); else window.addEventListener('load', init);
+})();
+</script>
+</body>
+</html>
